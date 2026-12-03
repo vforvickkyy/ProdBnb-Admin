@@ -215,6 +215,7 @@ export const NAV_SECTIONS: NavSection[] = [
         items: [
           { href: "/website/domains", label: "Domains", permission: "site.view", keywords: "domain dns custom url vercel primary" },
           { href: "/website/maps", label: "Google Maps", permission: "site.view", keywords: "maps places api key location search" },
+          { href: "/website/analytics", label: "Analytics", permission: "site.view", keywords: "posthog analytics funnel session replay recording product events tracking" },
         ],
       },
       {

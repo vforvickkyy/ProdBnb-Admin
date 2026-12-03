@@ -7226,6 +7226,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/site/integrations/posthog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Connect PostHog analytics. The project key is public by design; the optional personal API key goes to Vault */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        project_key?: string;
+                        /**
+                         * @default https://us.i.posthog.com
+                         * @enum {string}
+                         */
+                        host?: "https://us.i.posthog.com" | "https://eu.i.posthog.com";
+                        project_id?: string | null;
+                        /** @default true */
+                        capture_enabled?: boolean;
+                        /** @default 0.1 */
+                        web_replay_sample_rate?: number;
+                        /** @default false */
+                        app_replay_enabled?: boolean;
+                        personal_api_key?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["SiteIntegrationStatus"];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Missing/invalid bearer token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authenticated but not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/site/integrations/vercel": {
         parameters: {
             query?: never;
@@ -7315,7 +7400,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    provider: "google_maps" | "vercel";
+                    provider: "google_maps" | "vercel" | "posthog";
                 };
                 cookie?: never;
             };
@@ -7387,7 +7472,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    provider: "google_maps" | "vercel";
+                    provider: "google_maps" | "vercel" | "posthog";
                 };
                 cookie?: never;
             };
@@ -13861,7 +13946,7 @@ export interface components {
         };
         SiteIntegrationStatus: {
             /** @enum {string} */
-            provider: "google_maps" | "vercel";
+            provider: "google_maps" | "vercel" | "posthog";
             connected: boolean;
             config: {
                 [key: string]: unknown;
