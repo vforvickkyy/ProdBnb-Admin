@@ -82,6 +82,7 @@ export default function EmailSetupPage() {
   const [fromEmail, setFromEmail] = useState("");
   const [replyTo, setReplyTo] = useState("");
   const [newsFrom, setNewsFrom] = useState("");
+  const [authFrom, setAuthFrom] = useState("");
   const [rate, setRate] = useState("60");
   const [testTo, setTestTo] = useState("");
   const [busy, setBusy] = useState(false);
@@ -96,6 +97,7 @@ export default function EmailSetupPage() {
       setFromEmail(String(config.from_email ?? ""));
       setReplyTo(String(config.reply_to ?? ""));
       setNewsFrom(String(config.marketing_from_email ?? ""));
+      setAuthFrom(String(config.auth_from_email ?? ""));
       setRate(String(config.max_per_minute ?? 60));
       setPreset(PRESETS.find((p) => p.host === config.host)?.id ?? "custom");
     }
@@ -130,6 +132,7 @@ export default function EmailSetupPage() {
             from_name: fromName.trim(),
             reply_to: replyTo.trim() || null,
             marketing_from_email: newsFrom.trim() || null,
+            auth_from_email: authFrom.trim() || null,
             max_per_minute: Number(rate) || 60,
           },
         })
@@ -224,6 +227,14 @@ export default function EmailSetupPage() {
                     onChange={(e) => setNewsFrom(e.target.value)}
                     placeholder="news@news.yourdomain.com"
                     hint="Announcements go out from this address, so they never affect booking emails."
+                  />
+                  <TextField
+                    label="Sign-in codes sender (optional)"
+                    type="email"
+                    value={authFrom}
+                    onChange={(e) => setAuthFrom(e.target.value)}
+                    placeholder={fromEmail.includes("@") ? `noreply@${fromEmail.split("@")[1]}` : "noreply@yourdomain.com"}
+                    hint="Sign-in codes, password and email-confirmation emails. Leave empty to use noreply@ on the From address's domain."
                   />
                   <TextField
                     label="Max emails per minute"
