@@ -13,6 +13,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Switch } from "@/components/ui/Switch";
 import type { InvoiceSettings } from "@/components/invoices/invoiceText";
+import { LogoCard, type LogoMode } from "@/components/invoices/LogoCard";
 import { adminApi, fetchAdminFile, unwrap } from "@/lib/api";
 import { useAdminMe } from "@/lib/useAdminMe";
 import type { paths } from "@/types/admin-api";
@@ -40,19 +41,20 @@ const FIELDS = [
   "signatory",
 ] as const;
 type Field = (typeof FIELDS)[number];
-type Draft = Record<Field, string> & { auto_send: boolean };
+type Draft = Record<Field, string> & { auto_send: boolean; logo_mode: LogoMode };
 type SettingsPatch = NonNullable<paths["/invoice-settings"]["patch"]["requestBody"]>["content"]["application/json"];
 
 function draftFrom(s: InvoiceSettings): Draft {
   const d = Object.fromEntries(FIELDS.map((f) => [f, (s[f] as string | null) ?? ""])) as Record<Field, string>;
-  return { ...d, auto_send: s.auto_send };
+  return { ...d, auto_send: s.auto_send, logo_mode: s.logo_mode };
 }
 
 /** Only what changed, so an untouched field never fails validation. */
-function changes(draft: Draft, saved: Draft): Partial<Record<Field, string | null>> & { auto_send?: boolean } {
-  const out: Partial<Record<Field, string | null>> & { auto_send?: boolean } = {};
+function changes(draft: Draft, saved: Draft): Partial<Record<Field, string | null>> & { auto_send?: boolean; logo_mode?: LogoMode } {
+  const out: Partial<Record<Field, string | null>> & { auto_send?: boolean; logo_mode?: LogoMode } = {};
   for (const f of FIELDS) if (draft[f].trim() !== saved[f].trim()) out[f] = draft[f].trim() === "" ? (f === "country" || f === "number_prefix" || f === "tax_label" ? saved[f] : null) : draft[f].trim();
   if (draft.auto_send !== saved.auto_send) out.auto_send = draft.auto_send;
+  if (draft.logo_mode !== saved.logo_mode) out.logo_mode = draft.logo_mode;
   return out;
 }
 
@@ -131,7 +133,7 @@ export default function InvoiceTemplatePage() {
       </Link>
       <PageHeader
         title="Invoice template"
-        description="The company details, numbering and wording on every invoice. Changes apply to invoices issued from now on; issued invoices keep what they were issued with."
+        description="The logo, company details, numbering and wording on every invoice. Changes apply to invoices issued from now on; issued invoices keep what they were issued with."
         actions={
           canEdit ? (
             <div className="flex gap-2">
@@ -159,6 +161,18 @@ export default function InvoiceTemplatePage() {
             save();
           }}
         >
+          <LogoCard
+            settings={data}
+            mode={draft.logo_mode}
+            canEdit={canEdit}
+            onModeChange={(m) => setDraft((d) => (d ? { ...d, logo_mode: m } : d))}
+            onSettings={(next) => {
+              // An upload or removal is saved at once: take the new saved state, keep other unsaved edits.
+              void mutate(next, { revalidate: false });
+              setDraft((d) => (d ? { ...d, logo_mode: next.logo_mode } : d));
+              void refreshPreview({ ...diff, logo_mode: undefined });
+            }}
+          />
           <Card title="Company" description="Who the invoice is from. The trade name is shown large at the top; the legal name under it.">
             <div className="grid gap-4 sm:grid-cols-2">
               {field("legal_name", "Legal name", { placeholder: "Company Pvt Ltd", required: true })}

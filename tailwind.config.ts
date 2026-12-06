@@ -68,7 +68,10 @@ const config: Config = {
       keyframes: {
         "page-in": { from: { opacity: "0", transform: "translateY(4px)" }, to: { opacity: "1", transform: "none" } },
         "fade-in": { from: { opacity: "0" }, to: { opacity: "1" } },
-        "scale-in": { from: { opacity: "0", transform: "scale(0.97)" }, to: { opacity: "1", transform: "none" } },
+        // Animates the separate `scale` property, never `transform`: dialogs are centred with a
+        // translate, and an animation ending on `transform: none` (kept by fill-mode "both") would
+        // undo that and push every popup half its size down and to the right.
+        "scale-in": { from: { opacity: "0", scale: "0.97" }, to: { opacity: "1", scale: "1" } },
         "slide-in-left": { from: { transform: "translateX(-100%)" }, to: { transform: "none" } },
       },
       animation: {

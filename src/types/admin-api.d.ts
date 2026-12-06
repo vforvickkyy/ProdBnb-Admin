@@ -10797,6 +10797,8 @@ export interface paths {
                         terms?: string | null;
                         signatory?: string | null;
                         auto_send?: boolean;
+                        /** @enum {string} */
+                        logo_mode?: "brand" | "custom" | "none";
                     };
                 };
             };
@@ -10844,6 +10846,184 @@ export interface paths {
         };
         trace?: never;
     };
+    "/invoice-settings/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The logo printed on the papers now, as an image; 204 when the logo is turned off. ?which=brand or custom gives that logo whether or not it is in use (payments.view) */
+        get: {
+            parameters: {
+                query?: {
+                    which?: "current" | "brand" | "custom";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description PNG or JPEG image */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "image/png": string;
+                    };
+                };
+                /** @description No logo */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Missing/invalid bearer token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authenticated but not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        /** Upload a logo (raw PNG or JPEG body, at most 1 MB); the papers switch to it (invoices.manage). Audited */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "image/png": string;
+                    "image/jpeg": string;
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["InvoiceSettings"];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Missing/invalid bearer token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authenticated but not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        /** Remove the uploaded logo; the papers go back to the brand logo (invoices.manage). Audited */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["InvoiceSettings"];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Missing/invalid bearer token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authenticated but not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/invoice-settings/preview": {
         parameters: {
             query?: never;
@@ -10885,6 +11065,8 @@ export interface paths {
                         terms?: string | null;
                         signatory?: string | null;
                         auto_send?: boolean;
+                        /** @enum {string} */
+                        logo_mode?: "brand" | "custom" | "none";
                     };
                 };
             };
@@ -15512,6 +15694,14 @@ export interface components {
             terms: string | null;
             signatory: string | null;
             auto_send: boolean;
+            /**
+             * @description The logo on every paper: the brand wordmark, an uploaded image, or none
+             * @enum {string}
+             */
+            logo_mode: "brand" | "custom" | "none";
+            /** @description image/png or image/jpeg when an image is uploaded */
+            logo_mime: string | null;
+            logo_updated_at: string | null;
             updated_at: string;
             /** @description What's still needed before invoices can be issued */
             missing: string[];

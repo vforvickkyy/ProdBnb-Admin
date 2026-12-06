@@ -140,6 +140,19 @@ export async function fetchAdminFile(path: string, init?: RequestInit): Promise<
   return res.blob();
 }
 
+/** Sends a file as the raw request body (e.g. an image upload) and returns the JSON `data`. */
+export async function sendAdminFile<T>(path: string, method: "PUT" | "POST", file: Blob, contentType: string): Promise<T> {
+  const token = await getAccessToken();
+  const res = await fetch(`${API_BASE_URL}/v1/admin${path}`, {
+    method,
+    body: file,
+    headers: { "Content-Type": contentType, ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+  });
+  const body = await res.json().catch(() => null);
+  if (!res.ok) throw new ApiError(res.status, body?.error?.message ?? `Request failed (${res.status}).`, body?.error?.code);
+  return body?.data as T;
+}
+
 /** Downloads an admin API file to the viewer's computer under `filename`. */
 export async function downloadAdminFile(path: string, filename: string): Promise<void> {
   const blob = await fetchAdminFile(path);
