@@ -4,6 +4,7 @@ import { use, useCallback, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import useSWR from "swr";
+import { PersonTimeline } from "@/components/bookings/PersonTimeline";
 import { StatusBadge } from "@/components/ui/Badge";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -403,6 +404,12 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
                 )}
               </section>
             )}
+
+            <section className="rounded border border-slate-200 bg-white p-4 sm:col-span-2">
+              <h2 className="mb-1 text-sm font-semibold text-slate-700">Messages and activity</h2>
+              <p className="mb-3 text-xs text-slate-500">Every email, text and push sent to this person about bookings, and what they did. Newest first.</p>
+              <PersonTimeline userId={id} />
+            </section>
 
             <section className="rounded border border-slate-200 bg-white p-4 sm:col-span-2">
               <h2 className="mb-3 text-sm font-semibold text-slate-700">Audit history</h2>

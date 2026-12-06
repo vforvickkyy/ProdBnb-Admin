@@ -237,6 +237,7 @@ export const NAV_SECTIONS: NavSection[] = [
         label: "Configuration",
         items: [
           { href: "/settings", label: "General", keywords: "booking rules unpaid holds appearance preferences" },
+          { href: "/settings/numbering", label: "Numbering", permission: "settings.view", keywords: "booking code id prefix invoice receipt credit note number pattern gst" },
           { href: "/settings/sign-in", label: "Sign-in methods", permission: "site.view", keywords: "login sign in google apple otp password phone code auth" },
           { href: "/system", label: "Integrations & health", permission: "system.view", keywords: "secrets status keys" },
         ],
