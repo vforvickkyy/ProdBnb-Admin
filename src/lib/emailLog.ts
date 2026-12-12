@@ -31,6 +31,7 @@ export const EMAIL_TEMPLATE_LABELS: Record<Template, string> = {
   invoice_document: "Tax invoice (booker)",
   credit_note_document: "Credit note (booker)",
   welcome: "Welcome",
+  support_reply: "Support reply",
   auth_signup: "Sign-in: confirm email",
   auth_recovery: "Sign-in: reset password",
   auth_magiclink: "Sign-in: link / code",

@@ -3,6 +3,7 @@ import {
   CreditCard,
   Globe,
   LayoutDashboard,
+  LifeBuoy,
   MapPin,
   Megaphone,
   MessagesSquare,
@@ -33,7 +34,7 @@ export interface NavItem {
 }
 
 /** Counts the sidebar can show next to an item. */
-export type NavCountKey = "hostRequests";
+export type NavCountKey = "hostRequests" | "support";
 
 export interface NavGroup {
   /** Small uppercase heading in the sub-sidebar; omitted for the first, unlabelled group. */
@@ -95,6 +96,34 @@ export const NAV_SECTIONS: NavSection[] = [
         items: [
           { href: "/bookings", label: "All bookings", permission: "bookings.view", keywords: "reservations shoots" },
           { href: "/conversations", label: "Disputes & messages", permission: "messages.access", keywords: "chat support" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "support",
+    label: "Support",
+    icon: LifeBuoy,
+    groups: [
+      {
+        label: "Chats",
+        items: [
+          {
+            href: "/support",
+            label: "Inbox",
+            permission: "support.manage",
+            keywords: "support help chat ticket customer reply sup inbox",
+            count: "support",
+          },
+          { href: "/support/saved-replies", label: "Saved replies", permission: "support.manage", keywords: "canned answers templates quick reply" },
+        ],
+      },
+      {
+        label: "Help centre",
+        items: [
+          { href: "/support/articles", label: "FAQ articles", permission: "support.manage", keywords: "faq help articles questions answers categories" },
+          { href: "/support/reasons", label: "Contact reasons", permission: "support.manage", keywords: "topics reasons contact us categories urgent" },
+          { href: "/support/settings", label: "Support settings", permission: "support.manage", keywords: "hours auto reply email pause chat" },
         ],
       },
     ],
