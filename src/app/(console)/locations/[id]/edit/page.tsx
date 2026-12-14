@@ -14,6 +14,7 @@ import { PricingEditor } from "@/components/listing/PricingEditor";
 import { PropRow, PropsEditor, propsFromListing, propsToBody, validateProps } from "@/components/listing/PropsEditor";
 import { SectionsEditor } from "@/components/listing/SectionsEditor";
 import { TimingsEditor } from "@/components/listing/TimingsEditor";
+import { SpaceTypePicker } from "@/components/listing/SpaceTypePicker";
 import { useCatalogOptions } from "@/components/listing/useCatalogOptions";
 import { SeoEditor } from "@/components/website/SeoEditor";
 import { StatusBadge } from "@/components/ui/Badge";
@@ -351,12 +352,14 @@ function TagsTab({ location, canEdit, onSaved }: { location: LocationDetail; can
   const categories = useCatalogOptions("categories");
   const amenities = useCatalogOptions("amenities");
   const useCases = useCatalogOptions("use-cases");
+  const spaceTypes = useCatalogOptions("space-types");
   // Amenities and "allowed here" rules are the same kind of row; the listing stores both in one list.
   const initial = useMemo(
     () => ({
       category_ids: location.categories.map((c) => c.id),
       amenity_ids: [...location.amenities, ...location.rules].map((c) => c.id),
       use_case_ids: location.use_cases.map((c) => c.id),
+      space_type_ids: (location.space_types ?? []).map((c) => c.id),
       custom_amenities: location.custom_amenities,
       custom_rules: location.custom_rules,
     }),
@@ -390,6 +393,13 @@ function TagsTab({ location, canEdit, onSaved }: { location: LocationDetail; can
 
   return (
     <fieldset disabled={!canEdit} className="space-y-6">
+      <Card title="Type of place" description="Used by search: someone typing “court room in Chandigarh” finds listings ticked “Court room”.">
+        <SpaceTypePicker
+          options={spaceTypes.items}
+          selected={value.space_type_ids}
+          onChange={(ids) => setValue({ ...value, space_type_ids: ids })}
+        />
+      </Card>
       <Card title="Categories & good for">
         <div className="space-y-6">
           <ChipSelect

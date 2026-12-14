@@ -765,6 +765,8 @@ export interface paths {
                         amenity_ids?: string[];
                         /** @default [] */
                         use_case_ids?: string[];
+                        /** @default [] */
+                        space_type_ids?: string[];
                         /** Format: uuid */
                         host_id: string;
                         /** @default false */
@@ -943,6 +945,7 @@ export interface paths {
                         category_ids?: string[];
                         amenity_ids?: string[];
                         use_case_ids?: string[];
+                        space_type_ids?: string[];
                         reason?: string;
                         show_exact_location?: boolean;
                     };
@@ -2923,7 +2926,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    kind: "categories" | "amenities" | "use-cases";
+                    kind: "categories" | "amenities" | "use-cases" | "space-types";
                 };
                 cookie?: never;
             };
@@ -2977,7 +2980,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    kind: "categories" | "amenities" | "use-cases";
+                    kind: "categories" | "amenities" | "use-cases" | "space-types";
                 };
                 cookie?: never;
             };
@@ -2990,6 +2993,7 @@ export interface paths {
                         kind?: "amenity" | "rule";
                         group_name?: string | null;
                         position?: number;
+                        synonyms?: string[];
                     };
                 };
             };
@@ -3057,7 +3061,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    kind: "categories" | "amenities" | "use-cases";
+                    kind: "categories" | "amenities" | "use-cases" | "space-types";
                     itemId: string;
                 };
                 cookie?: never;
@@ -3115,7 +3119,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    kind: "categories" | "amenities" | "use-cases";
+                    kind: "categories" | "amenities" | "use-cases" | "space-types";
                     itemId: string;
                 };
                 cookie?: never;
@@ -3129,6 +3133,7 @@ export interface paths {
                         kind?: "amenity" | "rule";
                         group_name?: string | null;
                         position?: number;
+                        synonyms?: string[];
                     };
                 };
             };
@@ -3870,7 +3875,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    kind: "categories" | "amenities" | "use-cases";
+                    kind: "categories" | "amenities" | "use-cases" | "space-types";
                     itemId: string;
                 };
                 cookie?: never;
@@ -3946,7 +3951,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    kind: "categories" | "amenities" | "use-cases";
+                    kind: "categories" | "amenities" | "use-cases" | "space-types";
                     itemId: string;
                 };
                 cookie?: never;
@@ -4007,7 +4012,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    kind: "categories" | "amenities" | "use-cases";
+                    kind: "categories" | "amenities" | "use-cases" | "space-types";
                     itemId: string;
                 };
                 cookie?: never;
@@ -4060,6 +4065,268 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/search-places": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Places smart search knows, how wide each is, and how many listings are inside */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["AdminSearchPlace"][];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Missing/invalid bearer token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authenticated but not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        /** Add a place (audited) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        /** @default [] */
+                        aliases?: string[];
+                        latitude: number;
+                        longitude: number;
+                        radius_km: number;
+                        /** @default true */
+                        is_active?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["AdminSearchPlace"];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Missing/invalid bearer token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authenticated but not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/search-places/{placeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a place (audited) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    placeId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                deleted: boolean;
+                            };
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Missing/invalid bearer token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authenticated but not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Change a place's name, other names, centre, width or switch it off (audited) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    placeId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name?: string;
+                        aliases?: string[];
+                        latitude?: number;
+                        longitude?: number;
+                        radius_km?: number;
+                        is_active?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["AdminSearchPlace"];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Missing/invalid bearer token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authenticated but not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        trace?: never;
+    };
     "/catalog/{kind}/{itemId}/listings": {
         parameters: {
             query?: never;
@@ -4076,7 +4343,7 @@ export interface paths {
                 };
                 header?: never;
                 path: {
-                    kind: "categories" | "amenities" | "use-cases";
+                    kind: "categories" | "amenities" | "use-cases" | "space-types";
                     itemId: string;
                 };
                 cookie?: never;
@@ -4136,7 +4403,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    kind: "categories" | "amenities" | "use-cases";
+                    kind: "categories" | "amenities" | "use-cases" | "space-types";
                     itemId: string;
                 };
                 cookie?: never;
@@ -4214,7 +4481,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    kind: "categories" | "amenities" | "use-cases";
+                    kind: "categories" | "amenities" | "use-cases" | "space-types";
                     itemId: string;
                     locationId: string;
                 };
@@ -16342,6 +16609,7 @@ export interface components {
             amenities: components["schemas"]["AmenityRef"][];
             rules: components["schemas"]["AmenityRef"][];
             use_cases: components["schemas"]["CatalogRef"][];
+            space_types: components["schemas"]["CatalogRef"][];
             media: components["schemas"]["PublicMediaItem"][];
             host: components["schemas"]["HostPublicSummary"];
             booking_options: components["schemas"]["BookingOption"][];
@@ -16705,6 +16973,7 @@ export interface components {
             kind?: "amenity" | "rule";
             group_name?: string | null;
             position?: number;
+            synonyms?: string[];
         };
         PaymentNeedingAttention: components["schemas"]["AdminPaymentDetail"] & {
             booking_status: string;
@@ -16793,6 +17062,18 @@ export interface components {
             headers: {
                 [key: string]: string;
             };
+        };
+        AdminSearchPlace: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            aliases: string[];
+            latitude: number;
+            longitude: number;
+            radius_km: number;
+            is_active: boolean;
+            listing_count: number;
+            created_at: string;
         };
         LocationCard: {
             /** Format: uuid */

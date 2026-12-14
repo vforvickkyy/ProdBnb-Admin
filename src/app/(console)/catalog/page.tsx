@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import useSWR from "swr";
 import { ImageIcon, Layers, Pencil, Plus, Trash2, X } from "lucide-react";
 import { CoverUploader } from "@/components/CoverUploader";
+import { SearchPlacesPanel } from "@/components/catalog/SearchPlacesPanel";
 import { ListingPicker } from "@/components/ListingPicker";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -25,18 +26,36 @@ import type { components } from "@/types/admin-api";
 
 type Item = components["schemas"]["AdminCatalogItem"];
 type Card = components["schemas"]["LocationCard"];
-type Kind = "categories" | "amenities" | "use-cases";
+type Kind = "categories" | "amenities" | "use-cases" | "space-types";
+/** The tabs: the four kinds of tag, plus the places search knows (a different shape, its own panel). */
+type Tab = Kind | "places";
+
+const TABS: { value: Tab; label: string }[] = [
+  { value: "categories", label: "Categories" },
+  { value: "amenities", label: "Amenities" },
+  { value: "use-cases", label: "Use cases" },
+  { value: "space-types", label: "Space types" },
+  { value: "places", label: "Places" },
+];
 
 const KINDS: { value: Kind; label: string; singular: string }[] = [
   { value: "categories", label: "Categories", singular: "category" },
   { value: "amenities", label: "Amenities", singular: "amenity" },
   { value: "use-cases", label: "Use cases", singular: "use case" },
+  { value: "space-types", label: "Space types", singular: "space type" },
 ];
+
+/** "courtroom, adalat\njudge room" -> ["courtroom", "adalat", "judge room"] */
+function parseWords(text: string): string[] {
+  return [...new Set(text.split(/[,\n]/).map((w) => w.trim().toLowerCase()).filter(Boolean))];
+}
 
 export default function CatalogPage() {
   const { can } = useAdminMe();
   const manage = can("catalog.manage");
-  const [kind, setKind] = useState<Kind>("categories");
+  const [tab, setTab] = useState<Tab>("categories");
+  // The tag kind the grid shows; "places" has its own panel.
+  const kind: Kind = tab === "places" ? "space-types" : tab;
   const meta = KINDS.find((k) => k.value === kind)!;
   const { data: items, error, isLoading, mutate } = useSWR(`/v1/admin/catalog/${kind}`, () =>
     adminApi.GET("/catalog/{kind}", { params: { path: { kind } } }).then(unwrap<Item[]>)
@@ -49,6 +68,8 @@ export default function CatalogPage() {
   const [amenityKind, setAmenityKind] = useState<"amenity" | "rule">("amenity");
   const [groupName, setGroupName] = useState("");
   const [position, setPosition] = useState("");
+  // Space types only: other words people search with.
+  const [synonyms, setSynonyms] = useState("");
   const [deleting, setDeleting] = useState<Item | null>(null);
   const [openItem, setOpenItem] = useState<Item | null>(null);
   const [busy, setBusy] = useState(false);
@@ -60,6 +81,7 @@ export default function CatalogPage() {
     setAmenityKind(item === "new" ? "amenity" : (item.kind ?? "amenity"));
     setGroupName(item === "new" ? "" : (item.group_name ?? ""));
     setPosition(item === "new" ? "" : item.position === undefined ? "" : String(item.position));
+    setSynonyms(item === "new" ? "" : (item.synonyms ?? []).join(", "));
   }
 
   async function save() {
@@ -67,7 +89,7 @@ export default function CatalogPage() {
     setBusy(true);
     try {
       const positionNumber = position.trim() === "" ? undefined : Number(position);
-      if (kind === "amenities" && positionNumber !== undefined && (!Number.isInteger(positionNumber) || positionNumber < 0 || positionNumber > 10000)) {
+      if ((kind === "amenities" || kind === "space-types") && positionNumber !== undefined && (!Number.isInteger(positionNumber) || positionNumber < 0 || positionNumber > 10000)) {
         toast.error("Order must be a whole number from 0 to 10000.");
         setBusy(false);
         return;
@@ -77,7 +99,9 @@ export default function CatalogPage() {
         description: description.trim() || null,
         ...(kind === "amenities"
           ? { kind: amenityKind, group_name: groupName.trim() || null, ...(positionNumber !== undefined ? { position: positionNumber } : {}) }
-          : {}),
+          : kind === "space-types"
+            ? { group_name: groupName.trim() || null, synonyms: parseWords(synonyms), ...(positionNumber !== undefined ? { position: positionNumber } : {}) }
+            : {}),
       };
       if (editing === "new") {
         await adminApi.POST("/catalog/{kind}", { params: { path: { kind } }, body }).then(unwrap);
@@ -117,7 +141,7 @@ export default function CatalogPage() {
     <>
       <PageHeader
         title="Catalog"
-        description="The categories, amenities and use cases listings are tagged with — with cover images for the apps' browse tiles."
+        description="The categories, amenities, use cases and space types listings are tagged with, and the places search knows."
         actions={
           <>
             <Link
@@ -126,7 +150,7 @@ export default function CatalogPage() {
             >
               <Layers aria-hidden className="h-4 w-4" /> Collections
             </Link>
-            {manage && (
+            {manage && tab !== "places" && (
               <Button variant="primary" onClick={() => openEditor("new")}>
                 <Plus aria-hidden className="h-4 w-4" /> Add {meta.singular}
               </Button>
@@ -135,10 +159,12 @@ export default function CatalogPage() {
         }
       />
       <div className="mb-5">
-        <Segmented label="Catalog type" value={kind} options={KINDS} onChange={setKind} />
+        <Segmented label="Catalog type" value={tab} options={TABS} onChange={setTab} />
       </div>
 
-      {isLoading ? (
+      {tab === "places" ? (
+        <SearchPlacesPanel manage={manage} />
+      ) : isLoading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {Array.from({ length: 8 }, (_, i) => (
             <Skeleton key={i} className="h-56 w-full rounded-xl" />
@@ -163,6 +189,14 @@ export default function CatalogPage() {
                 </div>
                 <div className="p-3">
                   <p className="font-medium text-slate-900">{item.name}</p>
+                  {kind === "space-types" && (
+                    <p className="mt-0.5 text-[11px] font-medium uppercase tracking-wide text-slate-500">{item.group_name || "No group"}</p>
+                  )}
+                  {kind === "space-types" && (item.synonyms ?? []).length > 0 && (
+                    <p className="mt-0.5 line-clamp-1 text-xs text-slate-500" title={(item.synonyms ?? []).join(", ")}>
+                      Also: {(item.synonyms ?? []).join(", ")}
+                    </p>
+                  )}
                   {kind === "amenities" && (
                     <p className="mt-0.5 text-[11px] font-medium uppercase tracking-wide text-slate-500">
                       {item.kind === "rule" ? "Location rule" : "Amenity"}
@@ -203,9 +237,11 @@ export default function CatalogPage() {
           ))}
         </ul>
       )}
-      <p className="mt-4 text-xs text-slate-500">
-        An option still used by a listing can be edited but not deleted — deleting it would silently remove it from every listing.
-      </p>
+      {tab !== "places" && (
+        <p className="mt-4 text-xs text-slate-500">
+          An option still used by a listing can be edited but not deleted — deleting it would silently remove it from every listing.
+        </p>
+      )}
 
       <Dialog
         open={editing !== null}
@@ -253,9 +289,51 @@ export default function CatalogPage() {
               </datalist>
             </div>
           )}
+          {kind === "space-types" && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <TextField
+                label="Group heading"
+                list="space-type-groups"
+                value={groupName}
+                maxLength={60}
+                onChange={(e) => setGroupName(e.target.value)}
+                hint="e.g. Sets, Studios, Homes."
+              />
+              <datalist id="space-type-groups">
+                {[...new Set((items ?? []).map((i) => i.group_name).filter((g): g is string => Boolean(g)))].map((g) => (
+                  <option key={g} value={g} />
+                ))}
+              </datalist>
+              <TextField
+                label="Order"
+                type="number"
+                min={0}
+                max={10000}
+                value={position}
+                onChange={(e) => setPosition(e.target.value)}
+                hint="Lower numbers come first in the group."
+              />
+              <TextAreaField
+                className="sm:col-span-2"
+                label="Other words people search with"
+                rows={3}
+                value={synonyms}
+                onChange={(e) => setSynonyms(e.target.value)}
+                hint={`Separate with commas, e.g. “courtroom, adalat, judge room”. Spelling slips and plurals are understood without adding them. ${parseWords(synonyms).length} / 40 words.`}
+              />
+              <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600 sm:col-span-2">
+                Search finds a listing for this type when it is ticked on the listing, or when the listing’s title contains the name or one of
+                these words. Keep words specific: “park” would also catch “IT Park”.
+              </p>
+            </div>
+          )}
           <div className="flex justify-end gap-2">
             <Button onClick={() => setEditing(null)}>Cancel</Button>
-            <Button variant="primary" onClick={save} disabled={busy || name.trim().length === 0}>
+            <Button
+              variant="primary"
+              onClick={save}
+              disabled={busy || name.trim().length === 0 || (kind === "space-types" && parseWords(synonyms).length > 40)}
+            >
               {busy ? "Saving…" : "Save"}
             </Button>
           </div>

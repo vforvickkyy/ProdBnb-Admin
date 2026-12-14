@@ -9,6 +9,7 @@ import { DetailsForm, detailsToBody, EMPTY_DETAILS, ListingDetails, validateDeta
 import { CustomPoints, GroupedChecks } from "@/components/listing/Features";
 import { HostCandidate, HostPicker } from "@/components/listing/HostPicker";
 import { PropRow, PropsEditor, propsToBody, validateProps } from "@/components/listing/PropsEditor";
+import { SpaceTypePicker } from "@/components/listing/SpaceTypePicker";
 import { useCatalogOptions } from "@/components/listing/useCatalogOptions";
 import { Button } from "@/components/ui/Button";
 import { Card, KeyValues } from "@/components/ui/Card";
@@ -43,6 +44,7 @@ export default function NewListingPage() {
     category_ids: [] as string[],
     amenity_ids: [] as string[],
     use_case_ids: [] as string[],
+    space_type_ids: [] as string[],
     custom_amenities: [] as string[],
     custom_rules: [] as string[],
   });
@@ -51,6 +53,7 @@ export default function NewListingPage() {
   const categories = useCatalogOptions("categories");
   const amenities = useCatalogOptions("amenities");
   const useCases = useCatalogOptions("use-cases");
+  const spaceTypes = useCatalogOptions("space-types");
 
   function next() {
     if (step === 0 && !host) {
@@ -179,6 +182,13 @@ export default function NewListingPage() {
         )}
         {step === 4 && (
           <div className="space-y-6">
+            <Card title="Type of place" description="What people would search for. Optional now — you can change it any time.">
+              <SpaceTypePicker
+                options={spaceTypes.items}
+                selected={tags.space_type_ids}
+                onChange={(ids) => setTags({ ...tags, space_type_ids: ids })}
+              />
+            </Card>
             <Card title="Categories & good for" description="Optional now — you can change these any time.">
               <div className="space-y-6">
                 <ChipSelect
@@ -263,7 +273,7 @@ export default function NewListingPage() {
                 { label: "Coordinates", value: details.latitude && details.longitude ? `${details.latitude}, ${details.longitude}` : "Not set" },
                 {
                   label: "Tags",
-                  value: `${tags.category_ids.length} categories · ${tags.amenity_ids.length} amenities & rules ticked · ${tags.custom_amenities.length + tags.custom_rules.length} written · ${tags.use_case_ids.length} use cases`,
+                  value: `${tags.space_type_ids.length} types of place · ${tags.category_ids.length} categories · ${tags.amenity_ids.length} amenities & rules ticked · ${tags.custom_amenities.length + tags.custom_rules.length} written · ${tags.use_case_ids.length} use cases`,
                 },
                 { label: "Props", value: `${propsToBody(props).length} listed` },
               ]}
