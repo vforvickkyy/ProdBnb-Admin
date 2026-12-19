@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import useSWR, { useSWRConfig } from "swr";
-import { getMe } from "./api";
+import useSWR, { preload, useSWRConfig } from "swr";
+import { adminApi, getMe, unwrap } from "./api";
+import { ADMIN_ME_KEY } from "./useAdminMe";
 import { supabase } from "./supabase";
 
 export type GateStatus = "checking" | "signed-out" | "not-admin" | "admin" | "unreachable";
@@ -36,7 +37,17 @@ export function useAdminGate(): GateStatus {
     let cancelled = false;
 
     supabase.auth.getSession().then(({ data: { session } }) => {
-      if (!cancelled) setHasSession(Boolean(session));
+      if (cancelled) return;
+      // Ask for the admin's own role and permissions at the same time as "who am I", instead of only
+      // after it answers: the sidebar and the page's controls are ready one round trip sooner.
+      setHasSession(Boolean(session));
+      if (session) {
+        try {
+          void preload(ADMIN_ME_KEY, () => adminApi.GET("/me").then(unwrap)).catch(() => undefined);
+        } catch {
+          // Only a head start: the sidebar asks again by itself.
+        }
+      }
     });
 
     const { data: subscription } = supabase.auth.onAuthStateChange((_event, session) => {

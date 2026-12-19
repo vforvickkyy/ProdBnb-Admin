@@ -12,7 +12,7 @@ const { getSessionMock, onAuthStateChangeMock, getMeMock } = vi.hoisted(() => ({
 vi.mock("./supabase", () => ({
   supabase: { auth: { getSession: getSessionMock, onAuthStateChange: onAuthStateChangeMock } },
 }));
-vi.mock("./api", () => ({ getMe: getMeMock }));
+vi.mock("./api", () => ({ getMe: getMeMock, adminApi: { GET: vi.fn(() => new Promise(() => undefined)) }, unwrap: vi.fn() }));
 
 import { useAdminGate } from "./useAdminGate";
 
