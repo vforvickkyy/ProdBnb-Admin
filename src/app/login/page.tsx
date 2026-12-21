@@ -6,6 +6,8 @@ import { supabase } from "@/lib/supabase";
 import { setSessionHint } from "@/lib/sessionHint";
 import { INPUT_CLASS } from "@/components/ui/Field";
 import { BRAND_NAME } from "@/lib/config";
+import { TwoStepForm } from "@/components/TwoStepForm";
+import { twoStepState, type TwoStepState } from "@/lib/twoStep";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -13,6 +15,19 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  // After the password: the authenticator-app step (null while it isn't needed yet).
+  const [twoStep, setTwoStep] = useState<Exclude<TwoStepState, { kind: "done" }> | null>(null);
+
+  // Signed in with a password: go on to the code step, or straight in when it's already done.
+  async function continueAfterPassword() {
+    const state = await twoStepState();
+    if (state.kind === "done") {
+      setSessionHint();
+      router.replace("/dashboard");
+      return;
+    }
+    setTwoStep(state);
+  }
 
   // An already-signed-in admin landing on /login (e.g. a stale bookmark)
   // should go straight to the dashboard rather than see the form again.
@@ -24,10 +39,13 @@ export default function LoginPage() {
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session) {
+        // Refreshing the hint first keeps the middleware from bouncing the code step back here.
         setSessionHint();
-        router.replace("/dashboard");
+        continueAfterPassword().catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
       }
     });
+    // Runs once on arrival; continueAfterPassword only uses the stable router.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router]);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -38,13 +56,25 @@ export default function LoginPage() {
     // every client of the platform uses. This project never has its own password
     // store or a second auth system.
     const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
-    setLoading(false);
     if (signInError) {
+      setLoading(false);
       setError(signInError.message);
       return;
     }
     setSessionHint();
-    router.replace("/dashboard");
+    try {
+      await continueAfterPassword();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function switchAccount() {
+    await supabase.auth.signOut();
+    setTwoStep(null);
+    setPassword("");
   }
 
   return (
@@ -55,6 +85,16 @@ export default function LoginPage() {
         className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:linear-gradient(rgb(var(--slate-200))_1px,transparent_1px),linear-gradient(90deg,rgb(var(--slate-200))_1px,transparent_1px)] [background-size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_70%)]"
       />
       <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-500/10 blur-3xl" />
+      {twoStep ? (
+        <TwoStepForm
+          state={twoStep}
+          onDone={() => {
+            setSessionHint();
+            router.replace("/dashboard");
+          }}
+          onSwitchAccount={switchAccount}
+        />
+      ) : (
       <form onSubmit={handleSubmit} className="relative w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-8 shadow-pop">
         <div className="mb-7">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -105,6 +145,7 @@ export default function LoginPage() {
           anything past this screen — everything else is enforced server-side.
         </p>
       </form>
+      )}
     </div>
   );
 }

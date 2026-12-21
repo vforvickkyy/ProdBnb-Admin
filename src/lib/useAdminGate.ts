@@ -5,6 +5,7 @@ import useSWR, { preload, useSWRConfig } from "swr";
 import { adminApi, getMe, unwrap } from "./api";
 import { ADMIN_ME_KEY } from "./useAdminMe";
 import { supabase } from "./supabase";
+import { isTwoStepConfirmed } from "./twoStep";
 
 export type GateStatus = "checking" | "signed-out" | "not-admin" | "admin" | "unreachable";
 
@@ -40,8 +41,10 @@ export function useAdminGate(): GateStatus {
       if (cancelled) return;
       // Ask for the admin's own role and permissions at the same time as "who am I", instead of only
       // after it answers: the sidebar and the page's controls are ready one round trip sooner.
-      setHasSession(Boolean(session));
-      if (session) {
+      // A session that hasn't passed the authenticator-app step counts as signed out: /login finishes it.
+      const confirmed = isTwoStepConfirmed(session);
+      setHasSession(confirmed);
+      if (confirmed) {
         try {
           void preload(ADMIN_ME_KEY, () => adminApi.GET("/me").then(unwrap)).catch(() => undefined);
         } catch {
@@ -52,7 +55,7 @@ export function useAdminGate(): GateStatus {
 
     const { data: subscription } = supabase.auth.onAuthStateChange((_event, session) => {
       if (cancelled) return;
-      setHasSession(Boolean(session));
+      setHasSession(isTwoStepConfirmed(session));
       mutate(ME_KEY);
     });
 
