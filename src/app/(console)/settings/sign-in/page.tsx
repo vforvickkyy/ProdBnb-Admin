@@ -42,7 +42,8 @@ export default function SignInMethodsPage() {
   const canManage = can("site.manage");
   const settings = useSWR("/v1/admin/site/sign-in-methods", () => adminApi.GET("/site/sign-in-methods").then(unwrap<Settings>));
   const site = useSWR(`${API_BASE_URL}/v1/site-config`, (url: string) =>
-    fetch(url).then(async (r) => ((await r.json()) as { data: { site: { url: string | null } } }).data.site.url)
+    // Same key as Website -> Maps, so both pages keep the whole config here and pick what they need.
+    fetch(url).then(async (r) => ((await r.json()) as { data: { site: { url: string | null } } }).data)
   );
   const [busy, setBusy] = useState<Method | null>(null);
 
@@ -59,7 +60,7 @@ export default function SignInMethodsPage() {
     }
   }
 
-  const siteUrl = site.data ?? "https://your-website";
+  const siteUrl = site.data?.site?.url ?? "https://your-website";
   const callback = SUPABASE_URL ? `${SUPABASE_URL}/auth/v1/callback` : "https://<project>.supabase.co/auth/v1/callback";
   const dashboard = SUPABASE_REF ? `supabase.com/dashboard/project/${SUPABASE_REF}` : "supabase.com/dashboard";
   const codeLength = settings.data?.email_code_length;
