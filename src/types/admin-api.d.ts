@@ -5784,7 +5784,6 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
-                        /** Format: uri */
                         dispatch_url?: string | null;
                         enabled?: boolean;
                     };
@@ -6850,7 +6849,6 @@ export interface paths {
                         live_version?: string | null;
                         latest_version?: string | null;
                         min_supported_version?: string | null;
-                        /** Format: uri */
                         store_url?: string | null;
                         update_message?: string | null;
                         force_update_message?: string | null;
@@ -8860,6 +8858,7 @@ export interface paths {
                 header?: never;
                 path: {
                     type: "page" | "location" | "collection" | "use_case" | "category";
+                    /** @description Page slug (or home, host, shoots) for type=page; the entity's id otherwise. */
                     key: string;
                 };
                 cookie?: never;
@@ -8914,6 +8913,7 @@ export interface paths {
                 header?: never;
                 path: {
                     type: "page" | "location" | "collection" | "use_case" | "category";
+                    /** @description Page slug (or home, host, shoots) for type=page; the entity's id otherwise. */
                     key: string;
                 };
                 cookie?: never;
@@ -8923,7 +8923,6 @@ export interface paths {
                     "application/json": {
                         meta_title?: string | null;
                         meta_description?: string | null;
-                        /** Format: uri */
                         og_image_url?: string | null;
                         noindex?: boolean;
                         reason?: string;
@@ -15019,7 +15018,7 @@ export interface paths {
                                 segments: number;
                                 dlt_text: string;
                                 sample_values: {
-                                    [key: string]: string | number | unknown | unknown;
+                                    [key: string]: string | number | unknown;
                                 };
                             };
                         };
@@ -16428,16 +16427,6 @@ export interface components {
             locations_count: number;
             bookings_count: number;
         };
-        UserPreferences: {
-            professions: ("producer" | "director" | "cinematographer" | "photographer" | "production_house" | "ad_agency" | "content_creator" | "art_director" | "location_manager" | "student" | "location_owner" | "other")[];
-            company: string | null;
-            cities: string[];
-            use_case_ids: string[];
-            category_ids: string[];
-            heard_from: string | null;
-            new_listing_alerts: boolean;
-            onboarding_completed_at: string | null;
-        };
         AdminUserFullDetail: components["schemas"]["AdminUserDetail"] & {
             /** @enum {string|null} */
             team_role: "super_admin" | "moderator" | "support" | "finance" | null;
@@ -16458,20 +16447,16 @@ export interface components {
             } | null;
             preferences: components["schemas"]["UserPreferences"];
         };
-        ListingProp: {
-            name: string;
-            /** @enum {string} */
-            kind: "included" | "addon";
-            price_minor_units: number | null;
-            /** @enum {string|null} */
-            price_unit: "per_booking" | "per_hour" | "per_day" | null;
-            note: string | null;
+        UserPreferences: {
+            professions: ("producer" | "director" | "cinematographer" | "photographer" | "production_house" | "ad_agency" | "content_creator" | "art_director" | "location_manager" | "student" | "location_owner" | "other")[];
+            company: string | null;
+            cities: string[];
+            use_case_ids: string[];
+            category_ids: string[];
+            heard_from: string | null;
+            new_listing_alerts: boolean;
+            onboarding_completed_at: string | null;
         };
-        StartingPrice: {
-            amount_minor_units: number;
-            currency: string;
-            booking_type: string;
-        } | null;
         AdminLocationListItem: {
             /** Format: uuid */
             id: string;
@@ -16525,43 +16510,20 @@ export interface components {
             } | null;
             starting_price: components["schemas"]["StartingPrice"];
         };
-        CatalogRef: {
-            /** Format: uuid */
-            id: string;
+        ListingProp: {
             name: string;
-        };
-        AmenityRef: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            group_name: string | null;
-            position: number;
-        };
-        PublicMediaItem: {
-            /** Format: uuid */
-            id: string;
             /** @enum {string} */
-            media_type: "photo" | "video";
-            /** Format: uri */
-            url: string;
-            position: number;
-            /** Format: date-time */
-            created_at: string;
-            /** Format: date-time */
-            updated_at: string;
+            kind: "included" | "addon";
+            price_minor_units: number | null;
+            /** @enum {string|null} */
+            price_unit: "per_booking" | "per_hour" | "per_day" | null;
+            note: string | null;
         };
-        HostPublicSummary: {
-            /** Format: uuid */
-            id: string;
-            first_name: string | null;
-            last_name: string | null;
-            avatar_url: string | null;
-        } | null;
-        BookingOption: {
-            type: string;
+        StartingPrice: {
             amount_minor_units: number;
             currency: string;
-        };
+            booking_type: string;
+        } | null;
         LocationDetail: {
             /** Format: uuid */
             id: string;
@@ -16620,6 +16582,53 @@ export interface components {
             /** @enum {string} */
             location_precision: "exact" | "approximate";
             approximate_radius_m: number | null;
+        };
+        CatalogRef: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        AmenityRef: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            group_name: string | null;
+            position: number;
+        };
+        PublicMediaItem: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            media_type: "photo" | "video";
+            /** Format: uri */
+            url: string;
+            position: number;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        HostPublicSummary: {
+            /** Format: uuid */
+            id: string;
+            first_name: string | null;
+            last_name: string | null;
+            avatar_url: string | null;
+        } | null;
+        BookingOption: {
+            type: string;
+            amount_minor_units: number;
+            currency: string;
+        };
+        AdminBooking: components["schemas"]["BookingDetail"] & {
+            /** Format: date-time */
+            hold_expires_at: string | null;
+            booking_number: number;
+            listing_code: string | null;
+            /** Format: date-time */
+            checked_in_at: string | null;
+            check_in_method: string | null;
+            invoice_number: string | null;
         };
         NameRef: {
             first_name: string | null;
@@ -16706,16 +16715,6 @@ export interface components {
             /** @enum {string|null} */
             cancelled_by_role: "booker" | "host" | "admin" | "system" | null;
         };
-        AdminBooking: components["schemas"]["BookingDetail"] & {
-            /** Format: date-time */
-            hold_expires_at: string | null;
-            booking_number: number;
-            listing_code: string | null;
-            /** Format: date-time */
-            checked_in_at: string | null;
-            check_in_method: string | null;
-            invoice_number: string | null;
-        };
         AdminPaymentDetail: {
             /** Format: uuid */
             id: string;
@@ -16778,11 +16777,6 @@ export interface components {
                 } | null;
             } | null;
         };
-        DeliveryAttemptDevice: {
-            platform: string;
-            environment: string | null;
-            is_active: boolean;
-        } | null;
         DeliveryAttemptRow: {
             /** Format: uuid */
             id: string;
@@ -16799,6 +16793,11 @@ export interface components {
             created_at: string;
             device: components["schemas"]["DeliveryAttemptDevice"];
         };
+        DeliveryAttemptDevice: {
+            platform: string;
+            environment: string | null;
+            is_active: boolean;
+        } | null;
         AuditLogEntry: {
             /** Format: uuid */
             id: string;
@@ -16859,23 +16858,6 @@ export interface components {
             /** Format: date-time */
             updated_at: string;
         };
-        IntegrationSetting: {
-            key: string;
-            /** @enum {string} */
-            kind: "secret" | "identifier" | "public";
-            set: boolean;
-            display: string | null;
-        };
-        IntegrationStatus: {
-            id: string;
-            name: string;
-            purpose: string;
-            /** @enum {string} */
-            status: "ok" | "warning" | "error" | "disabled" | "unchecked";
-            detail: string;
-            latency_ms: number | null;
-            settings: components["schemas"]["IntegrationSetting"][];
-        };
         IntegrationsReport: {
             /** Format: date-time */
             checked_at: string;
@@ -16890,6 +16872,23 @@ export interface components {
                 deployment_url: string | null;
             };
             integrations: components["schemas"]["IntegrationStatus"][];
+        };
+        IntegrationStatus: {
+            id: string;
+            name: string;
+            purpose: string;
+            /** @enum {string} */
+            status: "ok" | "warning" | "error" | "disabled" | "unchecked";
+            detail: string;
+            latency_ms: number | null;
+            settings: components["schemas"]["IntegrationSetting"][];
+        };
+        IntegrationSetting: {
+            key: string;
+            /** @enum {string} */
+            kind: "secret" | "identifier" | "public";
+            set: boolean;
+            display: string | null;
         };
         Analytics: {
             range: {
@@ -16939,6 +16938,13 @@ export interface components {
                 bookings: number;
             }[];
         };
+        LocationGallery: {
+            general: components["schemas"]["PublicMediaItem"][];
+            sections: {
+                section: components["schemas"]["LocationSectionSummary"];
+                media: components["schemas"]["PublicMediaItem"][];
+            }[];
+        };
         LocationSectionSummary: {
             /** Format: uuid */
             id: string;
@@ -16952,13 +16958,6 @@ export interface components {
             updated_at: string;
             cover: components["schemas"]["PublicMediaItem"] & unknown;
             photo_count: number;
-        };
-        LocationGallery: {
-            general: components["schemas"]["PublicMediaItem"][];
-            sections: {
-                section: components["schemas"]["LocationSectionSummary"];
-                media: components["schemas"]["PublicMediaItem"][];
-            }[];
         };
         AdminCatalogItem: {
             /** Format: uuid */
@@ -17157,24 +17156,6 @@ export interface components {
             ok: boolean;
             detail: string;
         };
-        CampaignStats: {
-            total: number;
-            processed: number;
-            in_app_created: number;
-            push_sent: number;
-            push_failed: number;
-            push_no_devices: number;
-            push_opted_out: number;
-            email_sent: number;
-            email_failed: number;
-            email_unsubscribed: number;
-            email_missing: number;
-            email_delivered: number;
-            email_opened: number;
-            email_clicked: number;
-            email_bounced: number;
-            email_complained: number;
-        };
         Campaign: {
             /** Format: uuid */
             id: string;
@@ -17247,6 +17228,24 @@ export interface components {
             updated_at: string;
             stats: components["schemas"]["CampaignStats"];
         };
+        CampaignStats: {
+            total: number;
+            processed: number;
+            in_app_created: number;
+            push_sent: number;
+            push_failed: number;
+            push_no_devices: number;
+            push_opted_out: number;
+            email_sent: number;
+            email_failed: number;
+            email_unsubscribed: number;
+            email_missing: number;
+            email_delivered: number;
+            email_opened: number;
+            email_clicked: number;
+            email_bounced: number;
+            email_complained: number;
+        };
         AudiencePreview: {
             users: number;
             with_email: number;
@@ -17283,6 +17282,61 @@ export interface components {
             email_click_count: number;
             email_bounced_at: string | null;
             email_complained_at: string | null;
+        };
+        PlatformsOverview: {
+            platforms: components["schemas"]["AppPlatform"][];
+            feature_flags: components["schemas"]["FeatureFlag"][];
+            incidents: components["schemas"]["PlatformIncident"][];
+            releases: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                platform: "ios" | "android" | "web" | "backend" | "admin";
+                version: string;
+                title: string;
+                notes: string;
+                /** @enum {string} */
+                status: "planned" | "in_progress" | "in_review" | "released" | "cancelled";
+                target_date: string | null;
+                /** Format: date-time */
+                released_at: string | null;
+                feature_keys: string[];
+                /** Format: uuid */
+                created_by: string | null;
+                /** Format: uuid */
+                updated_by: string | null;
+                /** Format: date-time */
+                created_at: string;
+                /** Format: date-time */
+                updated_at: string;
+            }[];
+            versions_in_use: {
+                platform: string;
+                app_version: string;
+                users: number;
+                devices: number;
+                last_seen: string | null;
+            }[];
+            health: {
+                push_last_24h: {
+                    [key: string]: {
+                        sent: number;
+                        failed: number;
+                        invalid_token: number;
+                        skipped: number;
+                    };
+                };
+                active_devices: {
+                    ios: number;
+                    android: number;
+                    web: number;
+                };
+                backend: {
+                    environment: string;
+                    commit: string | null;
+                    region: string | null;
+                };
+            };
         };
         AppPlatform: {
             /** Format: uuid */
@@ -17363,61 +17417,6 @@ export interface components {
                 created_at: string;
             }[];
         };
-        PlatformsOverview: {
-            platforms: components["schemas"]["AppPlatform"][];
-            feature_flags: components["schemas"]["FeatureFlag"][];
-            incidents: components["schemas"]["PlatformIncident"][];
-            releases: {
-                /** Format: uuid */
-                id: string;
-                /** @enum {string} */
-                platform: "ios" | "android" | "web" | "backend" | "admin";
-                version: string;
-                title: string;
-                notes: string;
-                /** @enum {string} */
-                status: "planned" | "in_progress" | "in_review" | "released" | "cancelled";
-                target_date: string | null;
-                /** Format: date-time */
-                released_at: string | null;
-                feature_keys: string[];
-                /** Format: uuid */
-                created_by: string | null;
-                /** Format: uuid */
-                updated_by: string | null;
-                /** Format: date-time */
-                created_at: string;
-                /** Format: date-time */
-                updated_at: string;
-            }[];
-            versions_in_use: {
-                platform: string;
-                app_version: string;
-                users: number;
-                devices: number;
-                last_seen: string | null;
-            }[];
-            health: {
-                push_last_24h: {
-                    [key: string]: {
-                        sent: number;
-                        failed: number;
-                        invalid_token: number;
-                        skipped: number;
-                    };
-                };
-                active_devices: {
-                    ios: number;
-                    android: number;
-                    web: number;
-                };
-                backend: {
-                    environment: string;
-                    commit: string | null;
-                    region: string | null;
-                };
-            };
-        };
         ReleasePlan: {
             /** Format: uuid */
             id: string;
@@ -17456,13 +17455,10 @@ export interface components {
             /** Format: date-time */
             updated_at: string | null;
         };
-        DnsRecord: {
-            /** @enum {string} */
-            type: "A" | "CNAME" | "TXT";
-            name: string;
-            value: string;
-            /** @enum {string} */
-            purpose: "point" | "verify";
+        SiteDomainsOverview: {
+            vercel_connected: boolean;
+            primary_domain: string | null;
+            domains: components["schemas"]["SiteDomain"][];
         };
         SiteDomain: {
             name: string;
@@ -17478,10 +17474,13 @@ export interface components {
             /** @enum {string} */
             status: "active" | "redirect" | "pending_dns" | "pending_verification";
         };
-        SiteDomainsOverview: {
-            vercel_connected: boolean;
-            primary_domain: string | null;
-            domains: components["schemas"]["SiteDomain"][];
+        DnsRecord: {
+            /** @enum {string} */
+            type: "A" | "CNAME" | "TXT";
+            name: string;
+            value: string;
+            /** @enum {string} */
+            purpose: "point" | "verify";
         };
         SiteSettings: {
             /** Format: uuid */
@@ -17523,26 +17522,6 @@ export interface components {
             updated_by: string | null;
             updated_at: string;
         };
-        RefundRequest: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            booking_id: string;
-            /** Format: uuid */
-            payment_id: string;
-            /** @enum {string} */
-            source: "booker" | "cancellation" | "rejection";
-            reason: string | null;
-            /** @enum {string} */
-            status: "pending" | "approved" | "declined" | "withdrawn";
-            approved_amount_minor_units: number | null;
-            /** Format: uuid */
-            refund_id: string | null;
-            decided_at: string | null;
-            decision_note: string | null;
-            created_at: string;
-            updated_at: string;
-        };
         AdminRefundRequest: components["schemas"]["RefundRequest"] & {
             booking: {
                 /** Format: uuid */
@@ -17574,6 +17553,26 @@ export interface components {
             } | null;
             refunded_minor_units: number;
             remaining_minor_units: number;
+        };
+        RefundRequest: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            booking_id: string;
+            /** Format: uuid */
+            payment_id: string;
+            /** @enum {string} */
+            source: "booker" | "cancellation" | "rejection";
+            reason: string | null;
+            /** @enum {string} */
+            status: "pending" | "approved" | "declined" | "withdrawn";
+            approved_amount_minor_units: number | null;
+            /** Format: uuid */
+            refund_id: string | null;
+            decided_at: string | null;
+            decision_note: string | null;
+            created_at: string;
+            updated_at: string;
         };
         AdminDeletionRequest: {
             /** Format: uuid */
@@ -17865,14 +17864,6 @@ export interface components {
             status_since: string | null;
             joined_at: string;
         };
-        PayoutAccount: {
-            account_holder_name: string;
-            account_last4: string;
-            ifsc: string;
-            bank_name: string | null;
-            pan_last4: string;
-            updated_at: string;
-        } | null;
         HostDue: {
             host: {
                 /** Format: uuid */
@@ -17886,6 +17877,14 @@ export interface components {
             currency: string;
             account: components["schemas"]["PayoutAccount"];
         };
+        PayoutAccount: {
+            account_holder_name: string;
+            account_last4: string;
+            ifsc: string;
+            bank_name: string | null;
+            pan_last4: string;
+            updated_at: string;
+        } | null;
         Payout: {
             /** Format: uuid */
             id: string;
@@ -18035,19 +18034,6 @@ export interface components {
             missing: string[];
             email_connected: boolean;
         };
-        InvoiceParty: {
-            name: string;
-            legal_name?: string | null;
-            company?: string | null;
-            gstin?: string | null;
-            pan?: string | null;
-            address: string[];
-            state?: string | null;
-            state_code?: string | null;
-            email?: string | null;
-            phone?: string | null;
-            website?: string | null;
-        };
         Invoice: {
             /** Format: uuid */
             id: string;
@@ -18090,6 +18076,19 @@ export interface components {
             sent_to: string | null;
             send_count: number;
             last_error: string | null;
+        };
+        InvoiceParty: {
+            name: string;
+            legal_name?: string | null;
+            company?: string | null;
+            gstin?: string | null;
+            pan?: string | null;
+            address: string[];
+            state?: string | null;
+            state_code?: string | null;
+            email?: string | null;
+            phone?: string | null;
+            website?: string | null;
         };
         InvoiceEvent: {
             /** Format: uuid */
@@ -18247,19 +18246,6 @@ export interface components {
             created_at: string;
             updated_at: string;
         };
-        BookingPersonCard: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            email: string | null;
-            phone: string | null;
-            joined_at: string | null;
-            status: string | null;
-            city: string | null;
-            bookings: number;
-            completed: number;
-            cancelled: number;
-        };
         AdminBookingOverview: {
             booking_number: number;
             booking_code: string;
@@ -18342,6 +18328,19 @@ export interface components {
                 refunded_minor_units: number;
                 refundable_minor_units: number;
             } | null;
+        };
+        BookingPersonCard: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            email: string | null;
+            phone: string | null;
+            joined_at: string | null;
+            status: string | null;
+            city: string | null;
+            bookings: number;
+            completed: number;
+            cancelled: number;
         };
         BookingTimelineItem: {
             id: string;
