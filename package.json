@@ -2,7 +2,7 @@
   "name": "prodbnb-admin",
   "version": "0.1.0",
   "private": true,
-  "description": "ProdBnb Admin Panel — a separate frontend project that consumes the ProdBnb backend's /v1/admin/* API. Never holds Supabase service-role, Cashfree, APNs, or R2 secrets.",
+  "description": "ProdBnb Admin Panel \u2014 a separate frontend project that consumes the ProdBnb backend's /v1/admin/* API. Never holds Supabase service-role, Cashfree, APNs, or R2 secrets.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -21,7 +21,7 @@
     "@supabase/supabase-js": "^2.45.4",
     "clsx": "^2.1.1",
     "lucide-react": "^0.460.0",
-    "next": "^15.0.0",
+    "next": "^15.5.31",
     "openapi-fetch": "^0.13.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -41,12 +41,16 @@
     "@vitejs/plugin-react": "^6.1.1",
     "autoprefixer": "^10.4.20",
     "eslint": "^9.39.5",
-    "eslint-config-next": "^15.5.4",
+    "eslint-config-next": "^15.5.31",
     "jsdom": "^30.0.1",
     "openapi-typescript": "^7.4.1",
-    "postcss": "^8.4.47",
+    "postcss": "^8.5.35",
     "tailwindcss": "^3.4.13",
     "typescript": "^5.6.2",
     "vitest": "^5.0.0"
+  },
+  "overrides": {
+    "postcss": "$postcss",
+    "brace-expansion@2": "^2.1.7"
   }
 }
