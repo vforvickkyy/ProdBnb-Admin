@@ -4065,6 +4065,356 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/home-sections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The home screen's rows, in order (website, Android and iOS) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["AdminHomeSection"][];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Missing/invalid bearer token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authenticated but not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        /** Add a row at the end (audited) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        kind: "collection" | "near" | "under_price" | "popular" | "instant" | "city" | "new" | "recently_viewed" | "cities" | "for_you";
+                        title: string;
+                        /** @default  */
+                        subtitle?: string;
+                        /** @default true */
+                        is_enabled?: boolean;
+                        /** Format: uuid */
+                        collection_id?: string | null;
+                        /** @default false */
+                        auto_fill?: boolean;
+                        city?: string | null;
+                        price_max_minor?: number | null;
+                        /** @default 25 */
+                        radius_km?: number;
+                        /** @default false */
+                        nearby_only?: boolean;
+                        /** @default 10 */
+                        item_limit?: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["AdminHomeSection"];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Missing/invalid bearer token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authenticated but not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/home-sections/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace the order (must list exactly the current rows; audited) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        ordered_ids: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["AdminHomeSection"][];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Missing/invalid bearer token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authenticated but not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/home-sections/{sectionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a row (its collection and listings are untouched; audited) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    sectionId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                deleted: boolean;
+                            };
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Missing/invalid bearer token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authenticated but not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Edit a row or switch it on or off (audited) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    sectionId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        title?: string;
+                        subtitle?: string;
+                        is_enabled?: boolean;
+                        /** Format: uuid */
+                        collection_id?: string | null;
+                        auto_fill?: boolean;
+                        city?: string | null;
+                        price_max_minor?: number | null;
+                        radius_km?: number;
+                        nearby_only?: boolean;
+                        item_limit?: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["AdminHomeSection"];
+                        };
+                    };
+                };
+                /** @description Validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Missing/invalid bearer token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authenticated but not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        trace?: never;
+    };
     "/search-places": {
         parameters: {
             query?: never;
@@ -10526,16 +10876,10 @@ export interface paths {
                         slug?: string;
                         title?: string;
                         description?: string | null;
-                        /** @default help */
                         icon?: string;
-                        /**
-                         * @default all
-                         * @enum {string}
-                         */
+                        /** @enum {string} */
                         audience?: "all" | "booker" | "host";
-                        /** @default 0 */
                         sort_order?: number;
-                        /** @default true */
                         is_published?: boolean;
                     };
                 };
@@ -10822,16 +11166,10 @@ export interface paths {
                         answer?: string;
                         link_label?: string | null;
                         link_url?: string | null;
-                        /**
-                         * @default all
-                         * @enum {string}
-                         */
+                        /** @enum {string} */
                         audience?: "all" | "booker" | "host";
-                        /** @default false */
                         is_popular?: boolean;
-                        /** @default 0 */
                         sort_order?: number;
-                        /** @default true */
                         is_published?: boolean;
                     };
                 };
@@ -11120,28 +11458,15 @@ export interface paths {
                         slug?: string;
                         title?: string;
                         description?: string | null;
-                        /** @default help */
                         icon?: string;
-                        /**
-                         * @default all
-                         * @enum {string}
-                         */
+                        /** @enum {string} */
                         audience?: "all" | "booker" | "host";
-                        /**
-                         * @default none
-                         * @enum {string}
-                         */
+                        /** @enum {string} */
                         booking?: "none" | "optional" | "required";
-                        /**
-                         * @default normal
-                         * @enum {string}
-                         */
+                        /** @enum {string} */
                         priority?: "normal" | "urgent";
-                        /** @default [] */
                         suggested_article_ids?: string[];
-                        /** @default 0 */
                         sort_order?: number;
-                        /** @default true */
                         is_active?: boolean;
                     };
                 };
@@ -17061,6 +17386,24 @@ export interface components {
             headers: {
                 [key: string]: string;
             };
+        };
+        AdminHomeSection: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "collection" | "near" | "under_price" | "popular" | "instant" | "city" | "new" | "recently_viewed" | "cities" | "for_you";
+            title: string;
+            subtitle: string;
+            position: number;
+            is_enabled: boolean;
+            /** Format: uuid */
+            collection_id: string | null;
+            auto_fill: boolean;
+            city: string | null;
+            price_max_minor: number | null;
+            radius_km: number;
+            nearby_only: boolean;
+            item_limit: number;
         };
         AdminSearchPlace: {
             /** Format: uuid */

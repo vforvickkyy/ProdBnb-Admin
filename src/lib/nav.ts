@@ -81,6 +81,7 @@ export const NAV_SECTIONS: NavSection[] = [
       {
         label: "Curation",
         items: [
+          { href: "/home-screen", label: "Home screen", permission: "locations.view", keywords: "home content sections featured popular rows app website order" },
           { href: "/catalog", label: "Catalog", permission: "locations.view", keywords: "categories amenities use cases" },
           { href: "/collections", label: "Collections", permission: "locations.view", keywords: "curated featured" },
         ],
