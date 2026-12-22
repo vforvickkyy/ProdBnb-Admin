@@ -169,6 +169,14 @@ describe("Booking detail page", () => {
     expect(screen.getByText("Waiting for host")).toBeInTheDocument();
   });
 
+  it("doesn't let anyone accept a request that isn't paid for", async () => {
+    routes({ status: "requested", payments: [] });
+    renderPage();
+    expect(await screen.findByRole("button", { name: "Not paid yet" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Accept" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Decline" })).toBeEnabled();
+  });
+
   it("offers no actions to an admin without bookings.manage", async () => {
     routes({ status: "requested" }, ["bookings.view"]);
     renderPage();

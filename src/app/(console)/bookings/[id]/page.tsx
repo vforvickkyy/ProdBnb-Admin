@@ -310,6 +310,7 @@ export default function BookingDetailPage({ params }: { params: Promise<{ id: st
   const st = bookingState(booking);
   const slot = slotLines(booking.start_at, booking.end_at, booking.location.timezone);
   const manage = can("bookings.manage");
+  const paid = booking.pricing.total_amount_minor_units <= 0 || booking.payments.some((p) => ["success", "partially_refunded", "refunded"].includes(p.status));
   const startsIn = new Date(booking.start_at).getTime() - Date.now();
   const canCheckIn = manage && booking.status === "confirmed" && !booking.check_in && startsIn < 12 * 3_600_000;
   const failed = (timeline ?? []).filter((t) => t.status === "failed" || t.status === "bounced").length;
@@ -349,8 +350,9 @@ export default function BookingDetailPage({ params }: { params: Promise<{ id: st
           )}
           {manage && booking.status === "requested" && booking.pricing_status !== "awaiting_quote" && (
             <>
-              <Button variant="primary" onClick={() => setSimple("confirm")}>
-                Accept
+              {/* Nobody can accept a booking that isn't paid for (the server refuses it too). */}
+              <Button variant="primary" disabled={!paid} title={paid ? undefined : "The booker hasn't paid yet"} onClick={() => setSimple("confirm")}>
+                {paid ? "Accept" : "Not paid yet"}
               </Button>
               <Button variant="danger" onClick={() => setSimple("reject")}>
                 Decline
