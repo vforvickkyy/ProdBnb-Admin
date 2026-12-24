@@ -5,6 +5,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import useSWR from "swr";
 import { ArrowDown, ArrowUp, GripVertical, Pencil, Plus, Trash2 } from "lucide-react";
+import { CoverUploader } from "@/components/CoverUploader";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -18,11 +19,12 @@ import { Switch } from "@/components/ui/Switch";
 import { adminApi, unwrap } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { BRAND_NAME } from "@/lib/config";
-import { emptyForm, formBody, formFrom, formProblem, HOME_KINDS, moved, previewTitle, type HomeKind, type HomeSection, type SectionForm } from "@/lib/homeSections";
+import { emptyForm, formBody, formFrom, formProblem, HOME_KINDS, moved, previewTitle, TILE_KINDS, type HomeKind, type HomeSection, type SectionForm } from "@/lib/homeSections";
 import { useAdminMe } from "@/lib/useAdminMe";
 import type { components } from "@/types/admin-api";
 
 type Collection = components["schemas"]["CollectionSummary"];
+type Hero = components["schemas"]["AdminHomeHero"];
 type Place = components["schemas"]["AdminSearchPlace"];
 
 const ICON_BUTTON = "rounded p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-800 disabled:opacity-30";
@@ -97,6 +99,15 @@ export default function HomeScreenPage() {
         </>
       );
     }
+    if (s.kind === "shoot_types")
+      return (
+        <>
+          One photo tile per shoot type.{" "}
+          <Link href="/catalog" className="font-medium text-accent-700 hover:underline">
+            Set the photos in Catalog
+          </Link>
+        </>
+      );
     return HOME_KINDS[s.kind].help;
   }
 
@@ -113,6 +124,7 @@ export default function HomeScreenPage() {
           )
         }
       />
+      <HeroPhoto canEdit={manage} />
       {isLoading ? (
         <Skeleton className="h-96 w-full rounded-xl" />
       ) : error || !data ? (
@@ -141,6 +153,7 @@ export default function HomeScreenPage() {
                 <div className={cn("min-w-0 flex-1 basis-56", !s.is_enabled && "opacity-50")}>
                   <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-900">
                     {name} <Badge>{HOME_KINDS[s.kind].label}</Badge>
+                    {s.layout === "grid" && <Badge>Two across</Badge>}
                   </p>
                   <p className="mt-0.5 text-xs text-slate-500">{detail(s)}</p>
                 </div>
@@ -252,13 +265,22 @@ export default function HomeScreenPage() {
               hint={`Shows as “${previewTitle(form, BRAND_NAME) || "…"}”. You can use {place}, {price}, {city} and {brand}.`}
             />
             <TextField label="Line under the title (optional)" value={form.subtitle} maxLength={160} onChange={(e) => set({ subtitle: e.target.value })} />
+            {!(form.kind in TILE_KINDS) && (
+              <SelectField label="Layout" value={form.layout} onChange={(e) => set({ layout: e.target.value as SectionForm["layout"] })}>
+                <option value="row">One row, slides sideways</option>
+                <option value="grid">Two across, scrolls down the page</option>
+              </SelectField>
+            )}
+            {!(form.kind in TILE_KINDS) && form.layout === "grid" && (
+              <p className="text-xs text-slate-500">Choose an even number of listings, like 8 or 10, so no line ends half empty.</p>
+            )}
             <div className="grid gap-4 sm:grid-cols-2">
-              <TextField label={form.kind === "cities" ? "Cities to show" : "Listings to show"} type="number" min={1} max={20} value={form.item_limit} onChange={(e) => set({ item_limit: e.target.value })} />
+              <TextField label={TILE_KINDS[form.kind] ?? "Listings to show"} type="number" min={1} max={20} value={form.item_limit} onChange={(e) => set({ item_limit: e.target.value })} />
               {(form.kind === "near" || form.nearby_only) && (
                 <TextField label="“Near me” distance (km)" type="number" min={1} max={200} value={form.radius_km} onChange={(e) => set({ radius_km: e.target.value })} hint="A chosen city uses its own size from Catalog → Search places." />
               )}
             </div>
-            {!["near", "city", "cities", "recently_viewed"].includes(form.kind) && (
+            {!["near", "city", "cities", "recently_viewed", "shoot_types", "space_types"].includes(form.kind) && (
               <Switch checked={form.nearby_only} onChange={(v) => set({ nearby_only: v })} label="Only around the chosen location" description="Off: listings from everywhere." />
             )}
             <div className="flex items-center justify-end gap-2">
@@ -289,5 +311,30 @@ export default function HomeScreenPage() {
         }}
       />
     </>
+  );
+}
+
+/** The one photo behind the search box. Fixed, so phones and browsers keep it instead of loading a new one each time. */
+function HeroPhoto({ canEdit }: { canEdit: boolean }) {
+  const { data, mutate } = useSWR("/v1/admin/home-hero", () => adminApi.GET("/home-hero").then(unwrap<Hero>));
+  if (!data) return <Skeleton className="mb-6 h-40 w-full rounded-xl" />;
+  return (
+    <section className="mb-6 flex flex-wrap gap-5 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="w-full sm:w-72">
+        <CoverUploader
+          noun="photo"
+          coverUrl={data.image_url}
+          canEdit={canEdit}
+          presign={(body) => adminApi.POST("/home-hero/upload", { body }).then(unwrap)}
+          complete={async (storage_key) => mutate(await adminApi.PUT("/home-hero", { body: { storage_key } }).then(unwrap<Hero>), { revalidate: false })}
+          remove={async () => mutate(await adminApi.DELETE("/home-hero").then(unwrap<Hero>), { revalidate: false })}
+        />
+      </div>
+      <div className="min-w-0 flex-1 basis-60 text-sm text-slate-500">
+        <h2 className="font-semibold text-slate-900">Main photo</h2>
+        <p className="mt-1">Sits behind the search box on the website, iPhone and Android. It stays the same until you change it here, so the home screen opens faster.</p>
+        <p className="mt-2">Use a wide photo, at least 1600 pixels across. White words go on top, so evening and darker photos work best.</p>
+      </div>
+    </section>
   );
 }

@@ -23,6 +23,7 @@ export function CoverUploader({
   complete,
   remove,
   aspect = "aspect-[16/9]",
+  noun = "cover",
 }: {
   coverUrl: string | null;
   canEdit: boolean;
@@ -30,7 +31,10 @@ export function CoverUploader({
   complete: (storageKey: string) => Promise<unknown>;
   remove: () => Promise<unknown>;
   aspect?: string;
+  /** What the image is called on screen: "cover", "photo". */
+  noun?: string;
 }) {
+  const title = noun[0]!.toUpperCase() + noun.slice(1);
   const inputRef = useRef<HTMLInputElement>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -45,7 +49,7 @@ export function CoverUploader({
       const auth = await presign({ content_type: type, size_bytes: blob.size });
       await putWithProgress(auth.upload_url, blob, type, setProgress);
       await complete(auth.storage_key);
-      toast.success("Cover updated.");
+      toast.success(`${title} updated.`);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Upload failed.");
     } finally {
@@ -61,11 +65,11 @@ export function CoverUploader({
       <div className={`relative ${aspect} w-full overflow-hidden rounded-lg border border-slate-200 bg-slate-100`}>
         {shown ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={shown} alt="Cover" className="h-full w-full object-cover" />
+          <img src={shown} alt={title} className="h-full w-full object-cover" />
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-slate-400">
             <ImageIcon aria-hidden className="h-6 w-6" />
-            <span className="text-xs">No cover yet</span>
+            <span className="text-xs">No {noun} yet</span>
           </div>
         )}
         {progress !== null && (
@@ -77,7 +81,7 @@ export function CoverUploader({
       {canEdit && (
         <div className="mt-2 flex gap-2">
           <Button size="sm" disabled={progress !== null} onClick={() => inputRef.current?.click()}>
-            <ImagePlus aria-hidden className="h-3.5 w-3.5" /> {coverUrl ? "Replace" : "Upload"} cover
+            <ImagePlus aria-hidden className="h-3.5 w-3.5" /> {coverUrl ? "Replace" : "Upload"} {noun}
           </Button>
           {coverUrl && (
             <Button
@@ -87,9 +91,9 @@ export function CoverUploader({
               onClick={async () => {
                 try {
                   await remove();
-                  toast.success("Cover removed.");
+                  toast.success(`${title} removed.`);
                 } catch (e) {
-                  toast.error(e instanceof Error ? e.message : "Could not remove the cover.");
+                  toast.error(e instanceof Error ? e.message : `Could not remove the ${noun}.`);
                 }
               }}
             >
@@ -101,7 +105,7 @@ export function CoverUploader({
             type="file"
             accept={ACCEPTED_IMAGE_TYPES.join(",")}
             className="sr-only"
-            aria-label="Choose cover image"
+            aria-label={`Choose ${noun} image`}
             onChange={(e) => {
               const file = e.target.files?.[0];
               if (file) void upload(file);

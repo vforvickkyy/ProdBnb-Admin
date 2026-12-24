@@ -15,7 +15,12 @@ export const HOME_KINDS: Record<HomeKind, { label: string; help: string; title: 
   recently_viewed: { label: "Recently viewed", help: "What this person opened lately. Hidden until they open something.", title: "Recently viewed" },
   cities: { label: "City tiles", help: "Cities with the most listings.", title: "Popular cities" },
   for_you: { label: "Picked for them", help: "Ranked by what the person shoots, saved and viewed.", title: "Picked for you" },
+  shoot_types: { label: "Shoot types", help: "“What are you shooting?”: one photo tile per shoot type. Set each photo in Catalog → Shoot types.", title: "What are you shooting?" },
+  space_types: { label: "Types of space", help: "One tile per type of space.", title: "Types of space" },
 };
+
+/** What the "how many" number counts, and whether a row holds listings at all. */
+export const TILE_KINDS: Partial<Record<HomeKind, string>> = { cities: "Cities to show", shoot_types: "Shoot types to show", space_types: "Types to show" };
 
 export interface SectionForm {
   kind: HomeKind;
@@ -29,11 +34,12 @@ export interface SectionForm {
   radius_km: string;
   nearby_only: boolean;
   item_limit: string;
+  layout: HomeSection["layout"];
 }
 
 export function emptyForm(kind: HomeKind): SectionForm {
   const k = HOME_KINDS[kind];
-  return { kind, title: k.title, subtitle: k.subtitle ?? "", collection_id: "", auto_fill: false, city: "", price: kind === "under_price" ? "5000" : "", radius_km: "25", nearby_only: k.nearby ?? false, item_limit: "10" };
+  return { kind, title: k.title, subtitle: k.subtitle ?? "", collection_id: "", auto_fill: false, city: "", price: kind === "under_price" ? "5000" : "", radius_km: "25", nearby_only: k.nearby ?? false, item_limit: kind === "space_types" ? "20" : "10", layout: "row" };
 }
 
 export function formFrom(s: HomeSection): SectionForm {
@@ -48,6 +54,7 @@ export function formFrom(s: HomeSection): SectionForm {
     radius_km: String(s.radius_km),
     nearby_only: s.nearby_only,
     item_limit: String(s.item_limit),
+    layout: s.layout,
   };
 }
 
@@ -60,7 +67,8 @@ export function formProblem(f: SectionForm): string | null {
   const radius = Number(f.radius_km);
   if (!(radius >= 1 && radius <= 200)) return "Distance must be between 1 and 200 km.";
   const limit = Number(f.item_limit);
-  if (!(Number.isInteger(limit) && limit >= 1 && limit <= 20)) return "Show between 1 and 20 listings.";
+  if (!(Number.isInteger(limit) && limit >= 1 && limit <= 20)) return "Show between 1 and 20.";
+  if (f.layout === "grid" && !(f.kind in TILE_KINDS) && limit % 2 === 1) return "Two across needs an even number, like 8 or 10.";
   return null;
 }
 
@@ -75,6 +83,7 @@ export function formBody(f: SectionForm) {
     radius_km: Number(f.radius_km),
     nearby_only: f.kind === "near" || f.nearby_only,
     item_limit: Number(f.item_limit),
+    layout: f.kind in TILE_KINDS ? ("row" as const) : f.layout,
   };
 }
 

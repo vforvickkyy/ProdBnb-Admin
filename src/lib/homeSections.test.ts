@@ -14,6 +14,13 @@ describe("home sections form", () => {
     const saved = { id: "x", kind: "under_price", position: 0, is_enabled: true, ...formBody(emptyForm("under_price")) } as HomeSection;
     expect(formBody(formFrom(saved))).toEqual(formBody(emptyForm("under_price")));
   });
+  it("keeps two across even", () => {
+    const grid = { ...emptyForm("new"), layout: "grid" as const };
+    expect(formProblem(grid)).toBeNull();
+    expect(formProblem({ ...grid, item_limit: "9" })).toContain("even");
+    expect(formBody(grid).layout).toBe("grid");
+    expect(formBody({ ...emptyForm("shoot_types"), layout: "grid" }).layout).toBe("row");
+  });
   it("previews and reorders", () => {
     expect(previewTitle({ title: "{place} under {price}", price: "5000", city: "" }, "B")).toBe("In Manali under ₹5,000");
     expect(moved(["a", "b", "c"], 0, 2)).toEqual(["b", "c", "a"]);
